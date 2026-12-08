@@ -1,43 +1,18 @@
 # AquaSense AI — Final Project Report
 
-## Abstract
+AquaSense AI is an educational water-quality analysis and classification project with exploratory analysis, leakage-aware preprocessing, three baseline classifiers, a persisted Random Forest pipeline, and a Streamlit dashboard. Predictions are model estimates and do not establish drinking-water safety.
 
-AquaSense AI is a modular water-quality analysis project that explores a reusable prediction workflow around a labeled water-potability dataset. The project includes exploratory analysis, leakage-aware preprocessing, three baseline classifiers, held-out evaluation, a persisted Random Forest pipeline, and a Streamlit dashboard. Results are educational model estimates and do not establish drinking-water safety.
+## Dataset and method
 
-## Problem statement
+The original `data/water_potability.csv` contains 3,276 records, nine numerical features, and a binary `Potability` target. It has 1,998 class-0 samples and 1,278 class-1 samples, no duplicate rows, and no invalid target labels. Missing values occur in `ph` (491), `Sulfate` (781), and `Trihalomethanes` (162). The source file SHA-256 is `904004bde729bfe3d2e195f46343bceead09e32a0eb95bb8184e7e20e029b2bf`.
 
-Water-quality measurements are used to assess samples, but interpreting a set of measurements can be difficult. This project investigates whether a reproducible machine-learning workflow can classify dataset samples by their supplied Potability label and present its outputs transparently, without replacing laboratory testing or regulatory guidance.
+The stratified 80/20 split (`random_state=42`) contains 2,620 training and 656 test records. Median imputers are fitted only on training rows. Logistic Regression also uses `StandardScaler`; Decision Tree and Random Forest retain their original feature scales. No original observations were removed or changed.
 
-## Objectives
+IQR screening (1.5 times the interquartile range) flags 46 `ph`, 83 `Hardness`, 47 `Solids`, 61 `Chloramines`, 41 `Sulfate`, 11 `Conductivity`, 25 `Organic_carbon`, 33 `Trihalomethanes`, and 19 `Turbidity` observations. The flags do not prove invalid measurements. No feature pair meets the |r| ≥ 0.90 screening threshold; feature-target correlations are weak (−0.0300 to 0.0337). Dataset units and provenance are unconfirmed.
 
-- Organize a modular Python project for data analysis and model development.
-- Validate and explore the supplied dataset.
-- Reuse a reproducible stratified split and fit preprocessing only on training data.
-- Train and compare Logistic Regression, Decision Tree, and Random Forest baselines.
-- Provide a validated, single/batch prediction backend and a Streamlit interface.
-- Communicate model limitations and avoid presenting predictions as safety certification.
+## Models and measured results
 
-## Dataset description
-
-The supplied `data/water_potability.csv` has 3,276 records, nine numerical input features, and a binary `Potability` target. The feature columns are `ph`, `Hardness`, `Solids`, `Chloramines`, `Sulfate`, `Conductivity`, `Organic_carbon`, `Trihalomethanes`, and `Turbidity`. The target contains 1,998 non-potable (`0`) and 1,278 potable (`1`) records. Missing measurements occur in `ph` (491), `Sulfate` (781), and `Trihalomethanes` (162).
-
-Dataset provenance, licensing/redistribution terms, collection context, measurement units, and target-label definition have not been independently confirmed. The original CSV was not changed; its verified SHA-256 is `904004bde729bfe3d2e195f46343bceead09e32a0eb95bb8184e7e20e029b2bf`.
-
-## Data preprocessing
-
-The fixed Phase 3 split is stratified 80:20 with `random_state=42`: 2,620 training records and 656 held-out test records. Median imputation is fitted inside each model pipeline using training features only. Logistic Regression also uses `StandardScaler`; the Decision Tree and Random Forest pipelines do not scale features. The held-out test set was reserved for evaluation and was not used for fitting or preprocessing.
-
-## Models implemented
-
-- **Logistic Regression:** `max_iter=1000`, `random_state=42`; median imputation and standardization.
-- **Decision Tree:** `max_depth=8`, `min_samples_leaf=2`, `random_state=42`; median imputation only.
-- **Random Forest:** 100 estimators, `random_state=42`; median imputation only.
-
-Each model uses a complete scikit-learn pipeline so its preprocessing remains connected to its classifier.
-
-## Evaluation results and comparison
-
-The following are actual Phase 5 results on the same 656-row test partition. Potable water (`Potability = 1`) is the positive class.
+The scikit-learn pipelines use Logistic Regression (`max_iter=1000`, `random_state=42`), Decision Tree (`max_depth=8`, `min_samples_leaf=2`, `random_state=42`), and Random Forest (`n_estimators=100`, `random_state=42`). All fitting and preprocessing use training data only; the fixed baselines were not tuned. Potable water (`Potability = 1`) is the positive class.
 
 | Model | Accuracy | Precision | Recall | F1-score |
 |---|---:|---:|---:|---:|
@@ -45,40 +20,16 @@ The following are actual Phase 5 results on the same 656-row test partition. Pot
 | Decision Tree | 0.634146 | 0.567797 | 0.261719 | 0.358289 |
 | Random Forest | 0.663110 | 0.644628 | 0.304688 | 0.413793 |
 
-Confusion-matrix counts (TN, FP, FN, TP) were Logistic Regression `(400, 0, 256, 0)`, Decision Tree `(349, 51, 189, 67)`, and Random Forest `(357, 43, 178, 78)`. Logistic Regression predicted every test sample as non-potable at its default threshold. Random Forest had the highest scores among these three models, but it still missed 178 of 256 potable test samples.
+Confusion counts `(TN, FP, FN, TP)` are Logistic Regression `(400, 0, 256, 0)`, Decision Tree `(349, 51, 189, 67)`, and Random Forest `(357, 43, 178, 78)`. Random Forest was selected for the highest baseline F1-score, but its recall is limited: 178 of 256 potable test samples were missed.
 
-## Selected model and justification
+The largest Decision Tree impurity importances are `ph` (0.2423), `Chloramines` (0.2036), and `Sulfate` (0.1668). Random Forest ranks `ph` (0.1295), `Sulfate` (0.1283), and `Hardness` (0.1215) highest. Logistic Regression's largest absolute standardized coefficients are `Solids` (+0.0604) and `Chloramines` (+0.0423). These values describe fitted-model behavior and do not establish causation.
 
-Random Forest was selected as the preferred baseline because it achieved the highest test-set F1-score (0.413793) among the tested models. Its precision was 0.644628 and recall was 0.304688; this gap reflects limited identification of potable samples. The selection is specific to this dataset and split and is not evidence that the model is universally best or appropriate for real-world safety decisions.
+## Prediction application
 
-## Application features
+The fitted Random Forest pipeline and median imputer are stored in `models/aquasense_random_forest.joblib`, with metadata alongside. Prediction validates the nine ordered features, imputes supported missing values, and rejects invalid non-numeric or infinite values. The Streamlit app at `app/streamlit_app.py` supports single-sample and batch CSV prediction, downloadable results, dataset visualizations, and session-only prediction history.
 
-The Streamlit app is launched from the project root with `streamlit run app/streamlit_app.py`. It provides:
+## Verification and limitations
 
-- Dataset and selected-model overview with a clear disclaimer.
-- Single-sample prediction fields for all nine features; blanks use the saved pipeline's median imputer.
-- Batch CSV predictions, with original columns retained and prediction/probability columns appended to the downloadable CSV.
-- Potability distribution, feature distributions, correlation heatmap, and feature comparisons using the existing visualization module.
-- Session-only prediction history with preview and a clear-history action.
+The notebooks each contain one continuous Python code cell and no Markdown cells. The complete test suite passes (**83 passed**; 36 Seaborn `PendingDeprecationWarning` messages). Consolidated notebook execution, saved-model loading, single/batch prediction, and Streamlit startup were verified. The source CSV hash remains unchanged.
 
-The fitted pipeline is stored at `models/aquasense_random_forest.joblib`; its metadata is adjacent. Batch uploads require all nine feature columns. Additional columns are preserved in the exported result but are not passed to the model. Displayed probabilities are model-estimated probabilities, not guaranteed confidence values.
-
-## Limitations
-
-- Dataset provenance, license, collection process, units, and target-label meaning remain unconfirmed.
-- The evaluation is based on one held-out split from one dataset; independent representative data is needed to assess generalization.
-- Recall is limited, especially for potable samples; false predictions may have meaningful consequences.
-- Model importances and coefficients describe fitted-model behavior and do not establish causation.
-- No measurement ranges were validated because units and provenance are unknown.
-- Neither the classifier nor its probability outputs are laboratory tests, regulatory determinations, or proof that water is safe to drink.
-
-## Future scope
-
-- Confirm dataset rights, provenance, units, and label semantics before further public distribution.
-- Seek independent validation and domain review before any practical use.
-- The repository is configured on GitHub. Streamlit Community Cloud deployment using `app/streamlit_app.py` has not been performed.
-- Consider future UX, monitoring, and accessibility improvements while preserving safety disclaimers.
-
-## Conclusion
-
-AquaSense AI delivers a reproducible baseline classification workflow and an integrated prediction dashboard. Random Forest led the tested baselines by F1-score, but its recall remains limited. The app is for educational exploration only; laboratory testing and applicable regulatory guidance remain necessary for water-safety decisions.
+The dataset's provenance, license, collection context, measurement units, and target-label meaning have not been independently confirmed. Results come from one held-out split; independent validation is needed to assess generalization. Neither the classifier nor its model-estimated probabilities are laboratory results, regulatory determinations, or proof that water is safe to drink. Streamlit Community Cloud deployment has not been performed.
