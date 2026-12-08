@@ -2,7 +2,7 @@
 
 ## Project overview
 
-AquaSense AI is a water quality analysis project for the VOIS AICTE Batch 2 (2026–2027) programme. Phases 1–7 are implemented, and the Phase 8 local audit/report preparation is complete. GitHub publication and Streamlit Community Cloud deployment have not been performed.
+AquaSense AI is a water quality analysis project for the VOIS AICTE Batch 2 (2026–2027) programme. Phases 1–8, including the final local audit and release documentation, are complete. The repository is on `main` with a configured GitHub `origin`; Streamlit Community Cloud deployment has not been performed.
 
 ## Eight-phase roadmap
 
@@ -13,12 +13,12 @@ AquaSense AI is a water quality analysis project for the VOIS AICTE Batch 2 (202
 5. **Evaluation and interpretability** — complete; actual held-out metrics, confusion matrices, and fitted-feature interpretations generated.
 6. **Prediction engine and backend integration** — complete; selected pipeline persisted, validated, loaded, and used for single/batch prediction.
 7. **Streamlit frontend and end-to-end testing** — complete; dashboard and prediction workflows verified.
-8. **Release readiness** — local audit, documentation, report, and deployment instructions prepared; publication/deployment remain pending approval and dataset rights confirmation.
+8. **Release readiness** — final audit, documentation, report, and deployment instructions complete; cloud deployment remains outstanding and dataset redistribution terms require confirmation.
 
 ## Current phase and status
 
-- **Current phase:** Phase 8 local audit and submission preparation are complete.
-- **Publication/deployment:** Not performed; awaiting explicit approval, GitHub setup, and dataset rights/provenance confirmation.
+- **Current phase:** Phase 8 audit and documentation are complete.
+- **Publication/deployment:** The repository has a configured GitHub remote. Cloud deployment has not been performed. Dataset rights and provenance still require confirmation before further public distribution.
 - All three Phase 4 classifiers were fitted on training data only. Phase 5 generated predictions on the retained test partition for evaluation only; it did not refit models, tune parameters, or preprocess using test data.
 
 ## Dataset and split
@@ -125,7 +125,7 @@ AquaSense AI is a water quality analysis project for the VOIS AICTE Batch 2 (202
 - Batch downloads retain original columns and append predicted class/label and both model-estimated probability columns. Prediction history is stored only in Streamlit session state (maximum 100 records) and can be cleared.
 - App tests cover startup, single prediction using the saved model, visualizations, batch CSV validation/prediction/download structure, and session history. No database or external storage was added.
 - Streamlit is available in the existing environment. `streamlit run app/streamlit_app.py` returned HTTP 200 in a startup smoke test. No package installation, model retraining, dataset/model-artifact modification, deployment, or Git commit/push occurred.
-- Updated README and this status file. Phase 8 remains pending approval.
+- Updated README and this status file. Phase 8 release-readiness work followed.
 
 ### Phase 8 — Local audit and release preparation
 
@@ -133,15 +133,12 @@ AquaSense AI is a water quality analysis project for the VOIS AICTE Batch 2 (202
 - Updated `requirements.txt` to constrain NumPy 2.2.6, scikit-learn 1.6.1, and Joblib 1.5.0 to match the versions used by the serialized model. No packages were installed.
 - Extended `.gitignore` for Streamlit secrets, generic secrets files, log files, and local cache data. Required dataset, model, metadata, report, and application files remain eligible for inclusion.
 - Added `reports/FINAL_PROJECT_REPORT.md` with the actual Phase 5 metrics and limitations.
-- No screenshot files existed. Added `reports/screenshots/README.md` listing genuine application views to capture; no screenshots are claimed or fabricated.
+- No screenshot files existed. Added `reports/screenshots/README.md` to record the absence of screenshots and identify the dashboard pages; no screenshots are claimed or fabricated.
 - Updated README with project features, install/launch instructions, usage examples, Community Cloud manual steps, runtime/model dependency constraints, and the safety disclaimer.
 - All notebooks parse as valid JSON. The Phase 5 evaluation notebook has 16/16 persisted code-cell execution counts and outputs. The Phase 2–4 notebooks have no saved execution counts/output in their current files; these were not rerun during the final audit, and the Phase 4 notebook in particular was not rerun to avoid retraining models.
-- Git is on `main`, with no staged or tracked diffs, no commits, and no configured remote. All project files are untracked because the repository has no commits. Required assets are not ignored. Suggested initial commit message (not created): `Finalize AquaSense AI release package`. Publication is not ready until an approved GitHub remote/initial commit is provided and dataset redistribution terms are confirmed.
-- Final `python -m compileall -q src app tests` passed; `python -m pytest -q` passed with **83 passed, 0 failed, 0 skipped** and 36 Seaborn `PendingDeprecationWarning` messages.
-- The standalone `streamlit` command is not on PATH. The installed Streamlit 1.58.0 module was started with `python -m streamlit run app/streamlit_app.py`; its HTTP smoke test returned **200**, and the smoke-test process was stopped.
-- Final saved-model check loaded the fitted Random Forest pipeline and confirmed all nine feature names and the 2,620-row metadata. The first source row produced class `0` (Non-potable), with estimated probabilities 0.84/0.16; a three-row batch produced classes `[0, 0, 0]`. A batch CSV export round-trip retained the nine input fields and appended four prediction fields (13 columns total).
-- Final integrity check confirmed the dataset SHA-256 remains `904004bde729bfe3d2e195f46343bceead09e32a0eb95bb8184e7e20e029b2bf`. Required data, model, metadata, app, and report assets are not ignored.
-- Streamlit Community Cloud deployment was not attempted; no account or repository access was assumed. README contains manual deployment steps using `app/streamlit_app.py`.
+- Git is on `main` with a configured `origin`; required data, model, metadata, app, and report assets are not ignored.
+- The final local audit confirmed model loading, single and batch prediction, CSV export structure, compilation, tests, and Streamlit startup. Detailed results are listed under Verification results.
+- Streamlit Community Cloud deployment has not been attempted. README documents the entry point and manual deployment steps.
 
 ## Verification results
 
@@ -170,20 +167,20 @@ AquaSense AI is a water quality analysis project for the VOIS AICTE Batch 2 (202
 - **Phase 8 prediction/export check:** The saved fitted Random Forest and nine-feature schema loaded. Single prediction, three-row batch, CSV serialization/reload, and 13-column export structure were verified without fitting or modifying the model.
 - **Phase 8 dataset integrity:** SHA-256 `904004bde729bfe3d2e195f46343bceead09e32a0eb95bb8184e7e20e029b2bf`, unchanged from the baseline.
 - **Deployment readiness:** Root-relative dataset/model paths work; required assets are not ignored. Community Cloud deployment remains unverified because no deployment occurred.
-- **Scope check:** No hyperparameter tuning, package installation, deployment, or Git commit/push occurred. The existing Streamlit frontend and saved pipeline were audited without changing the model.
+- **Scope check:** No hyperparameter tuning, package installation, or deployment occurred during the audit. The existing Streamlit frontend and saved pipeline were audited without changing the model.
 - **Environment:** Python 3.11.9. Required data-science libraries and pytest were already available. Jupyter and ipykernel are absent, so notebook code cells were executed sequentially with the existing Python runtime; no installation was performed.
-- **Git:** Branch `main`; no remote or commits; no commit or push made. No staged or tracked changes; project files remain untracked pending initial publication.
+- **Git:** Branch `main` tracks `origin/main`; the GitHub remote is configured.
 
 ## Known limitations and pending work
 
 - Dataset provenance, license, collection context, measurement units, and target-label definition remain unconfirmed.
 - Dataset statistics and correlations are descriptive only; no causal conclusions, model-based importance, or safety claims are made.
 - The F1-selected model reflects one held-out split; its selection is not an independent estimate of future performance. Further validation on independent, representative data is necessary.
-- Dataset provenance, collection context, units, and label definition remain unconfirmed. Predictions and feature interpretations are not proof of drinking-water safety; use laboratory testing and applicable regulatory guidance.
+- Predictions and feature interpretations are not proof of drinking-water safety. Laboratory testing and applicable regulatory guidance remain necessary for safety decisions.
 - The environment does not currently have Jupyter/ipykernel installed; opening the notebook in an interactive Jupyter kernel may require a separately approved dependency installation.
 - Seaborn emits pending-deprecation warnings in existing and new box-plot visualizations; they do not fail tests.
 - Joblib artifacts use pickle serialization and must come from a trusted source.
-- Dataset redistribution rights/provenance must be confirmed before a public release.
-- No application screenshots are included; capture the views listed in `reports/screenshots/README.md` from the real running app before submission if screenshots are required.
+- Dataset redistribution rights and provenance require confirmation before further public distribution.
+- No application screenshot files are included; `reports/screenshots/README.md` records this.
 - Phase 2–4 notebook source files do not retain execution outputs/counters; model-training notebooks were not rerun in this final audit to honor the no-retraining requirement.
-- GitHub publication and Streamlit Community Cloud deployment are pending explicit user approval.
+- Streamlit Community Cloud deployment has not been performed.

@@ -74,9 +74,9 @@ The fitted pipeline is stored at `models/aquasense_random_forest.joblib`; its me
 
 ## Future scope
 
-- Confirm dataset rights, provenance, units, and label semantics before public release.
+- Confirm dataset rights, provenance, units, and label semantics before further public distribution.
 - Seek independent validation and domain review before any practical use.
-- After approval, publish the repository and configure Streamlit Community Cloud using `app/streamlit_app.py`; deployment has not been performed.
+- The repository is configured on GitHub. Streamlit Community Cloud deployment using `app/streamlit_app.py` has not been performed.
 - Consider future UX, monitoring, and accessibility improvements while preserving safety disclaimers.
 
 ## Conclusion

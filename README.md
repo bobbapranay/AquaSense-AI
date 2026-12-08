@@ -1,10 +1,10 @@
 # AquaSense AI
 
-AquaSense AI is an end-to-end water quality analysis project for the VOIS AICTE Batch 2 (2026–2027) programme. Phases 1–7 are implemented: project scaffolding, dataset validation and EDA, leakage-safe preprocessing, baseline classifier training, held-out evaluation, a reusable prediction backend, and a Streamlit application. Release work remains a future phase.
+AquaSense AI is an end-to-end water quality analysis project for the VOIS AICTE Batch 2 (2026–2027) programme. Phases 1–8 are implemented locally: project scaffolding, dataset validation and EDA, leakage-safe preprocessing, baseline classifier training, held-out evaluation, a reusable prediction backend, a Streamlit application, and release documentation. Streamlit Community Cloud deployment has not been performed.
 
 ## Problem statement
 
-Water quality is assessed using measurements such as pH, dissolved solids, and other physical or chemical indicators. Interpreting these measurements consistently can be challenging. The project will explore how a documented dataset and machine-learning workflow can support water quality analysis. Any predictions will be presented as decision-support information, not as a substitute for laboratory testing or regulatory guidance.
+Water quality is assessed using measurements such as pH, dissolved solids, and other physical or chemical indicators. Interpreting these measurements consistently can be challenging. This project explores how a labeled dataset and machine-learning workflow can support educational water-quality analysis. Predictions are model estimates, not a substitute for laboratory testing or regulatory guidance.
 
 ## Project objectives
 
@@ -23,7 +23,7 @@ Water quality is assessed using measurements such as pH, dissolved solids, and o
 - Streamlit dashboard, CSV prediction/download, reusable dataset visualizations, and session-only history.
 - Input validation and explicit water-safety limitations throughout the app.
 
-## Planned technology stack
+## Technology stack
 
 - Python
 - Pandas and NumPy for data handling
@@ -117,16 +117,15 @@ The exploration page reuses the project visualization helpers for Potability dis
 
 The artifact was created with NumPy 2.2.6, scikit-learn 1.6.1, and Joblib 1.5.0. Those versions are constrained in `requirements.txt` to preserve model-loading compatibility. Other dependencies remain unpinned unless otherwise needed.
 
-## Streamlit Community Cloud deployment preparation
+## Streamlit Community Cloud deployment
 
-The app has **not** been deployed. After repository-publication approval and confirmation of dataset provenance/license:
+The app has **not** been deployed. The repository is already configured on GitHub; confirm dataset provenance and redistribution terms before further public distribution. For a Community Cloud deployment:
 
-1. Publish the project on GitHub with the required dataset, `models/aquasense_random_forest.joblib`, and its metadata sidecar included.
-2. In Streamlit Community Cloud, create an app from the repository's `main` branch.
-3. Set the main file path to `app/streamlit_app.py` and select Python 3.11 where the deployment settings offer a Python version.
-4. Deploy, then smoke-test the overview, single prediction, batch CSV download, visualizations, and session history.
+1. Select the repository and `main` branch in Streamlit Community Cloud. The source dataset, model artifact, and metadata sidecar are part of the project.
+2. Set the main file path to `app/streamlit_app.py` and select Python 3.11 where the deployment settings offer a Python version.
+3. Deploy, then verify the overview, single prediction, batch CSV download, visualizations, and session history.
 
-No secrets, database, external API, or additional Streamlit configuration file is required. This workspace has no configured Git remote and no commits, and no publication or deployment has been attempted. Public release should wait until the dataset's use/license and attribution requirements are confirmed.
+No secrets, database, external API, or additional Streamlit configuration file is required. The repository is on `main` and has a configured GitHub `origin`; the Streamlit app has not been deployed. Confirm dataset provenance, redistribution rights, and attribution requirements before any further public distribution.
 
 The final report is [`reports/FINAL_PROJECT_REPORT.md`](reports/FINAL_PROJECT_REPORT.md). Application screenshot guidance is in [`reports/screenshots/README.md`](reports/screenshots/README.md); no screenshots have been captured or fabricated.
 
@@ -139,7 +138,7 @@ The final report is [`reports/FINAL_PROJECT_REPORT.md`](reports/FINAL_PROJECT_RE
 5. **Analysis and interpretability** — evaluate the three baseline models and interpret their test errors and fitted feature usage. This phase is implemented; see the limitations above.
 6. **Prediction engine and backend integration** — persist and load the selected fitted pipeline, validate inference inputs, and generate single/batch predictions. This phase is implemented.
 7. **Streamlit frontend and end-to-end testing** — build the dashboard, integrate the prediction backend, and verify application workflows. This phase is implemented.
-8. **Release readiness** — prepare a reproducible handoff after verification.
+8. **Release readiness** — final audit, documentation, and release preparation are complete; Streamlit Community Cloud deployment remains outstanding.
 
 Implementation status for each roadmap phase is recorded in [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
@@ -148,14 +147,14 @@ Implementation status for each roadmap phase is recorded in [`PROJECT_STATUS.md`
 ```text
 AquaSense-AI/
 ├── app/          # Streamlit entry point and CSV/history helpers
-├── components/   # Planned reusable interface components
+├── components/   # Reserved for reusable interface components
 ├── data/         # Water quality source dataset
 ├── figures/      # Saved Phase 2 exploratory analysis figures
 ├── models/       # Selected fitted Random Forest pipeline and metadata
 ├── notebooks/    # Phase 2 EDA, Phase 3 preprocessing, and Phase 4–5 model work
 ├── reports/
 │   ├── figures/  # Saved Phase 3 and Phase 5 evaluation figures
-│   ├── screenshots/ # Screenshot capture checklist; no captures included
+│   ├── screenshots/ # Screenshot note; no captures included
 │   ├── FINAL_PROJECT_REPORT.md
 │   └── model_comparison.csv
 ├── src/          # Reusable project source
@@ -176,4 +175,4 @@ If the Python launcher (`py`) is unavailable, create the environment with an ins
 
 ## Release status
 
-Local Phase 8 audit and submission preparation are complete. The app is not deployed, and the repository has no GitHub remote or commits. Publication and deployment await explicit approval and confirmation of dataset provenance and redistribution terms. Predictions and model-estimated probabilities must not be presented as confirmation that water is safe to drink.
+Local Phase 8 audit and submission preparation are complete. The repository is on `main` with a configured GitHub `origin`; Streamlit Community Cloud deployment has not been performed. Dataset provenance and redistribution terms remain unconfirmed. Predictions and model-estimated probabilities must not be presented as confirmation that water is safe to drink.
