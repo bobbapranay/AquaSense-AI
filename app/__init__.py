@@ -1,0 +1,1 @@
+"""AquaSense AI application package."""

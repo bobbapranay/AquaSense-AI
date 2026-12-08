@@ -1,0 +1,35 @@
+{
+  "model_name": "Random Forest",
+  "model_key": "random_forest",
+  "feature_names": [
+    "ph",
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity"
+  ],
+  "target_mapping": {
+    "0": "Non-potable",
+    "1": "Potable"
+  },
+  "training_rows": 2620,
+  "training_configuration": {
+    "split": {
+      "test_size": 0.2,
+      "random_state": 42,
+      "stratified": true
+    },
+    "preprocessing": {
+      "imputation": "median",
+      "scaling": false
+    },
+    "classifier": {
+      "n_estimators": 100,
+      "random_state": 42
+    }
+  }
+}
